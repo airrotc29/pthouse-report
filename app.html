@@ -2929,7 +2929,7 @@ function pendCard(p, i) {
   const dup = p.id && state.reports.find(r => r.id === p.id);
   const lt = longTerm(p).length;
   return '<div class="pcard"><div class="pr"><b>' + esc(p.fileName) + '</b>' + (dup ? '<span class="chip warn">기존 ' + monthLabel(dup.period) + ' 보고서 교체</span>' : '<span class="chip info">신규</span>') + '<button class="btn sm" data-rm="' + i + '" style="margin-left:auto">제거</button></div>' +
-    '<div class="pr"><label class="small fg2">사업소 <input type="text" data-f="site" data-i="' + i + '" value="' + esc(p.site) + '"' + (isMgr() ? ' disabled' : '') + '></label>' + (isMgr() && p.siteKey && p.siteKey !== mySite() ? '<span class="chip crit">내 사업소 보고서가 아닙니다 (저장 불가)</span>' : '') + '<label class="small fg2">보고 월 <input type="month" data-f="period" data-i="' + i + '" value="' + esc(p.period) + '"></label><label class="small fg2">작성자 <input type="text" data-f="author" data-i="' + i + '" value="' + esc(p.author) + '" style="width:120px"></label></div>' +
+    '<div class="pr"><label class="small fg2">사업소 ' + (isMgr() ? '<input type="text" value="' + esc(p.site) + '" disabled>' : '<select data-f="siteSel" data-i="' + i + '">' + (state.siteList || []).map(x => '<option value="' + esc(x.id) + '"' + (x.id === p.siteKey ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + ((state.siteList || []).some(x => x.id === p.siteKey) ? '' : '<option value="__new" selected>새 사업소로 등록: ' + esc(p.site || '(이름 없음)') + '</option>') + '</select>') + '</label>' + (p.fileSite && p.fileSite !== p.site ? '<span class="chip info" title="엑셀에 적힌 건물명">파일 건물명: ' + esc(p.fileSite) + '</span>' : '') + (isMgr() && p.siteKey && p.siteKey !== mySite() ? '<span class="chip crit">내 사업소 보고서가 아닙니다 (저장 불가)</span>' : '') + '<label class="small fg2">보고 월 <input type="month" data-f="period" data-i="' + i + '" value="' + esc(p.period) + '"></label><label class="small fg2">작성자 <input type="text" data-f="author" data-i="' + i + '" value="' + esc(p.author) + '" style="width:120px"></label></div>' +
     '<div class="sum"><span>총세대 <b>' + comma(p.arrears.units) + '</b></span><span>체납세대 <b>' + comma(arrearsUnits(p)) + '</b></span><span>체납총액 <b>' + won(arrearsTotal(p)) + '</b></span><span>미납내역 <b>' + p.unpaid.length + '건</b></span><span>2개월↑ <b>' + lt + '세대</b></span><span>주요업무 <b>' + p.tasks.reduce((a, t) => a + t.items.length, 0) + '건</b></span><span>법정검사 <b>' + p.inspections.length + '</b></span><span>선임 <b>' + p.managers.filter(m => m.name && !isNA(m.name)).length + '/' + p.managers.length + '</b></span><span>자격증 <b>' + p.certs.length + '</b></span></div>' +
     (p.warnings.length ? '<div class="warns">⚠ ' + p.warnings.map(esc).join(' · ') + '</div>' : '') +
     (p.saveError ? '<div class="inline-msg err"><b>저장 실패</b> · ' + esc(p.saveError) + '<br><span class="small">저장소 상태: ' + esc(storeLabel()) + ' · 다시 "모두 저장"을 눌러도 같은 오류가 나면 이 문구를 그대로 알려 주세요.</span></div>' : '') +
@@ -2947,6 +2947,7 @@ function bindUpload() {
     const rm = e.target.closest('[data-rm]'); if (rm) { state.pending.splice(+rm.dataset.rm, 1); renderUpload(); return; }
     if (e.target.id === 'clearAll') { state.pending = []; renderUpload(); return; }
     if (e.target.id === 'saveAll') {
+      state.pending.forEach(matchPendingSite);
       const bad = state.pending.filter(p => !p.site || !p.period); if (bad.length) { toast('사업소명과 보고 월이 비어 있는 파일이 있습니다.'); return; }
       if (isMgr() && state.pending.some(p => p.siteKey !== mySite())) { toast('내 사업소(' + siteName(mySite()) + ') 보고서만 올릴 수 있습니다. 파일의 건물명을 확인하세요.'); return; }
       e.target.disabled = true; e.target.textContent = '저장 중…'; let ok = 0, fail = 0;
@@ -2961,7 +2962,8 @@ function bindUpload() {
   });
   $('#pendWrap').addEventListener('change', e => {
     const f = e.target.dataset.f; if (!f) return; const p = state.pending[+e.target.dataset.i]; if (!p) return;
-    if (f === 'site') { p.site = ReportParser.normalizeSite(e.target.value); p.siteKey = p.site ? ReportParser.siteKey(p.site) : ''; }
+    if (f === 'siteSel') { if (e.target.value === '__new') { p.siteKey = p.site ? ReportParser.siteKey(p.site) : ''; } else { p.siteKey = e.target.value; p.site = siteName(p.siteKey); } }
+    else if (f === 'site') { p.site = ReportParser.normalizeSite(e.target.value); p.siteKey = p.site ? ReportParser.siteKey(p.site) : ''; matchPendingSite(p); }
     else if (f === 'period') p.period = e.target.value; else p.author = e.target.value.trim();
     p.id = p.siteKey && p.period ? p.siteKey + '_' + p.period : ''; renderUpload();
   });
@@ -2987,12 +2989,20 @@ function bindUpload() {
     try { await store.renameSite(old, name); if (state.site === old) state.site = ReportParser.siteKey(name); toast('이름을 바꿨습니다'); } catch (err) { toast('저장 실패: ' + (err.message || err.code || err)); }
   });
 }
+/* 엑셀의 건물명이 등록된 사업소 이름과 조금 달라도(띄어쓰기·약칭) 등록된 사업소로 맞춘다.
+   reports.site_key 는 sites.key 를 참조하므로, 맞추지 못하면 저장 때 외래키 오류가 난다. */
+function matchPendingSite(p) {
+  const known = k => (state.siteList || []).some(x => x.id === k);
+  if (!p.site || known(p.siteKey)) return;
+  const k = ldSiteKey(p.site) || (isMgr() && mySite() ? mySite() : null);
+  if (k && k !== p.siteKey) { p.fileSite = p.fileSite || p.site; p.siteKey = k; p.site = siteName(k); p.id = p.period ? k + '_' + p.period : ''; }
+}
 async function addFiles(files) {
   const arr = Array.from(files || []).filter(f => /\.xls[xm]?$/i.test(f.name));
   if (!arr.length) { toast('엑셀 파일(.xlsx)만 올릴 수 있습니다.'); return; }
   if (!window.XLSX || !window.ReportParser) { toast('엑셀 읽기 모듈을 아직 불러오지 못했습니다. 잠시 후 다시 시도하세요.'); return; }
   for (const f of arr) {
-    try { const rec = await ReportParser.parseFile(f); state.pending = state.pending.filter(p => p.fileName !== rec.fileName); state.pending.push(rec); }
+    try { const rec = await ReportParser.parseFile(f); matchPendingSite(rec); state.pending = state.pending.filter(p => p.fileName !== rec.fileName); state.pending.push(rec); }
     catch (err) { toast(f.name + ' 읽기 실패: ' + (err.message || err)); }
   }
   renderUpload();
@@ -3602,7 +3612,7 @@ function makeSupabaseStore(client) {
       await loadAll();
       client.channel('pth-all').on('postgres_changes', { event: '*', schema: 'public' }, reload).subscribe();
     },
-    async saveReport(rec) { const { warnings, ...data } = rec; if (isMgr() && rec.siteKey !== mySite()) throw new Error('내 사업소의 보고서만 올릴 수 있습니다'); await q(client.from('reports').upsert({ id: rec.id, site_key: rec.siteKey, period: rec.period, author: rec.author, file_name: rec.fileName, data, uploaded_at: new Date().toISOString() })); },
+    async saveReport(rec) { const { warnings, ...data } = rec; if (isMgr() && rec.siteKey !== mySite()) throw new Error('내 사업소의 보고서만 올릴 수 있습니다'); if (!isMgr() && rec.siteKey && !state.siteList.some(x => x.id === rec.siteKey)) { const { error: se } = await client.from('sites').upsert({ key: rec.siteKey, name: rec.site, code: rec.siteKey, active: true }); if (se) throw new Error('사업소 등록 실패: ' + (se.message || se.code)); state.siteList = state.siteList.concat([{ id: rec.siteKey, name: rec.site, code: rec.siteKey, quota: null, building: null }]); } await q(client.from('reports').upsert({ id: rec.id, site_key: rec.siteKey, period: rec.period, author: rec.author, file_name: rec.fileName, data, uploaded_at: new Date().toISOString() })); },
     async deleteReport(id) { await q(client.from('reports').delete().eq('id', id)); },
     async saveDaily(siteKey, site, date, entry) { await q(client.from('dailies').upsert({ site_key: siteKey, date, entry })); },
     async deleteDaily(siteKey, date) { await q(client.from('dailies').delete().match({ site_key: siteKey, date })); },
