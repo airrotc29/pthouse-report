@@ -18,7 +18,7 @@
 <script src="config.js"></script>
 </head>
 <body>
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}a.btn{text-decoration:none;display:inline-flex;align-items:center;color:inherit}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}a.btn{text-decoration:none;display:inline-flex;align-items:center;color:inherit}.gico{width:16px;height:16px;margin-right:4px;flex:none}
 </style></head><body>
 <title>사업소 보고 현황판</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
@@ -1108,14 +1108,14 @@ body.manager .hq-only { display: none !important; }
 
 <header class="top">
   <div class="top-in">
-    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"> <path d="M14 64 A 40 40 0 0 1 82 26" fill="none" stroke="#1e6fb8" stroke-width="15" stroke-linecap="round"/> <path d="M36 20 A 36 36 0 0 1 86 48" fill="none" stroke="#5aa9e6" stroke-width="7" stroke-linecap="round" opacity=".9"/> <path d="M24 82 A 42 42 0 0 0 88 62" fill="none" stroke="#5db431" stroke-width="13" stroke-linecap="round"/> </svg><div class="bt"><h1>사업소 보고 현황판</h1><span class="sub">(주)파트너스종합관리 · 월간·일일업무보고 통합 관리 · <span id="buildTag" title="화면 버전">v1015b</span></span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"> <path d="M14 64 A 40 40 0 0 1 82 26" fill="none" stroke="#1e6fb8" stroke-width="15" stroke-linecap="round"/> <path d="M36 20 A 36 36 0 0 1 86 48" fill="none" stroke="#5aa9e6" stroke-width="7" stroke-linecap="round" opacity=".9"/> <path d="M24 82 A 42 42 0 0 0 88 62" fill="none" stroke="#5db431" stroke-width="13" stroke-linecap="round"/> </svg><div class="bt"><h1>사업소 보고 현황판</h1><span class="sub">(주)파트너스종합관리 · 월간·일일업무보고 통합 관리 · <span id="buildTag" title="화면 버전">v1208a</span></span></div></div>
     <div class="top-ctl">
       <label class="small fg2" for="monthSel">보고 월</label>
       <select id="monthSel" aria-label="보고 월"></select>
       <span class="badge" id="storeBadge"><span class="dot"></span><span id="storeBadgeText">연결 중</span></span>
       <span id="meBox" class="mebox" hidden></span>
       <button class="btn sm" id="installBtn" hidden title="바탕화면·홈 화면에 바로가기 만들기">바탕화면 바로가기</button>
-      <a class="btn sm" id="guideBtn" href="https://airrotc29.github.io/pthouse-report/docs/promo-guide.pdf" target="_blank" rel="noopener" title="월간홍보 만들기·활용 안내 PDF (새 창)">📘 월간홍보 사용설명서</a><a class="btn sm" id="mgrGuideBtn" href="https://airrotc29.github.io/pthouse-report/docs/manager-guide.pdf" target="_blank" rel="noopener">📗 소장용 사용설명서</a>
+      <a class="btn sm" id="guideBtn" href="https://airrotc29.github.io/pthouse-report/docs/promo-guide.pdf" target="_blank" rel="noopener" title="월간홍보 만들기·활용 안내 PDF (새 창)"><svg class="gico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z" fill="#1f6fd1"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5A2.5 2.5 0 0 1 4 21.5z" fill="#9cc3f0"/><path d="M8 7h8M8 10.5h6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>월간홍보 사용설명서</a><a class="btn sm" id="mgrGuideBtn" href="https://airrotc29.github.io/pthouse-report/docs/manager-guide.pdf" target="_blank" rel="noopener"><svg class="gico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z" fill="#2e9a4b"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5A2.5 2.5 0 0 1 4 21.5z" fill="#a6dbb4"/><path d="M8 7h8M8 10.5h6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>일일업무보고 사용설명서</a>
     </div>
   </div>
   <nav class="tabs" role="tablist" id="tabs">
