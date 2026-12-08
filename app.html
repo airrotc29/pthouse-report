@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}a.btn{text-decoration:none;display:inline-flex;align-items:center;color:inherit}
+</style></head><body>
 <title>사업소 보고 현황판</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
@@ -1094,6 +1095,7 @@ body.manager .hq-only { display: none !important; }
       <span class="badge" id="storeBadge"><span class="dot"></span><span id="storeBadgeText">연결 중</span></span>
       <span id="meBox" class="mebox" hidden></span>
       <button class="btn sm" id="installBtn" hidden title="바탕화면·홈 화면에 바로가기 만들기">바탕화면 바로가기</button>
+      <a class="btn sm" id="guideBtn" href="https://airrotc29.github.io/pthouse-report/docs/promo-guide.pdf" target="_blank" rel="noopener" title="월간홍보 만들기·활용 안내 PDF (새 창)">📘 월간홍보 안내</a>
     </div>
   </div>
   <nav class="tabs" role="tablist" id="tabs">
@@ -1190,7 +1192,7 @@ body.manager .hq-only { display: none !important; }
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div id="listModal" class="pdfmodal" hidden><div class="pdfbox lbox"><div class="pdfbar"><b id="listTitle"></b><span class="note" id="listSub"></span><button class="btn sm" id="listClose">닫기</button></div><div class="lbody" id="listBody"></div></div></div>
-<div id="pdfModal" class="pdfmodal" hidden><div class="pdfbox"><div class="pdfbar"><b id="pdfTitle">보고서</b><div class="seg" id="pdfKind"><button data-pk="daily">일일보고</button><button data-pk="monthly">월간보고</button><button data-pk="promo">월간홍보</button></div><button class="btn sm" id="promoNoteBtn" hidden>안내문</button><button class="btn sm" id="promoPlanBtn" hidden>예정작업</button><select id="pdfPick" aria-label="보고 선택"></select><span class="note" id="pdfNote">PDF 저장을 누르면 인쇄 창에서 "PDF로 저장"을 고를 수 있습니다</span><button class="btn primary sm" id="pdfPrint">PDF 저장 · 인쇄</button><button class="btn sm" id="pdfClose">닫기</button></div><iframe id="pdfFrame" title="일일업무보고 미리보기"></iframe></div></div>
+<div id="pdfModal" class="pdfmodal" hidden><div class="pdfbox"><div class="pdfbar"><b id="pdfTitle">보고서</b><div class="seg" id="pdfKind"><button data-pk="daily">일일보고</button><button data-pk="monthly">월간보고</button><button data-pk="promo">월간홍보</button></div><button class="btn sm" id="promoNoteBtn" hidden>안내문</button><button class="btn sm" id="promoPlanBtn" hidden>예정작업</button><a class="btn sm" id="promoGuideLink" hidden href="https://airrotc29.github.io/pthouse-report/docs/promo-guide.pdf" target="_blank" rel="noopener" title="월간홍보 만들기·활용 안내 PDF">사용 안내</a><select id="pdfPick" aria-label="보고 선택"></select><span class="note" id="pdfNote">PDF 저장을 누르면 인쇄 창에서 "PDF로 저장"을 고를 수 있습니다</span><button class="btn primary sm" id="pdfPrint">PDF 저장 · 인쇄</button><button class="btn sm" id="pdfClose">닫기</button></div><iframe id="pdfFrame" title="일일업무보고 미리보기"></iframe></div></div>
 <div id="fileModal" class="pdfmodal" hidden><div class="pdfbox"><div class="pdfbar"><b id="fileTitle">원본 파일</b><span class="note" id="fileNote"></span><a class="btn sm" id="fileOpen" target="_blank" rel="noopener">새 창에서 열기</a><button class="btn sm" id="fileClose">닫기</button></div><iframe id="fileFrame" title="원본 파일 미리보기"></iframe></div></div>
 <div id="installHelp" class="sheet" hidden><div class="sheet-in"><b>바탕화면 · 홈 화면 바로가기</b><p class="small muted" id="installLead" style="margin:6px 0 10px"></p><div id="installActions" class="instact"></div><div class="eyebrow" style="margin:12px 0 4px">직접 만드는 방법</div><ol id="installSteps"></ol><button class="btn primary" id="installClose">닫기</button></div></div>
 
@@ -3492,7 +3494,7 @@ function openReportPdf(key, kind, pick) {
   sel.hidden = !opts.length; sel.onchange = () => openReportPdf(key, kind, sel.value);
   const note = $('#pdfNote');
   if (!opts.length) { $('#pdfTitle').textContent = siteName(key); $('#pdfFrame').srcdoc = '<p style="font-family:sans-serif;padding:40px;color:#6b7785;text-align:center">' + (kind === 'daily' ? '이 사업소의 일일보고가 아직 없습니다.' : '이 사업소의 월간보고가 아직 없습니다.') + '</p>'; note.textContent = ''; $('#pdfModal').hidden = false; return; }
-  state.pdfCur = { key, cur, kind }; { const nb = $('#promoNoteBtn'); if (nb) nb.hidden = kind !== 'promo'; const pb = $('#promoPlanBtn'); if (pb) pb.hidden = kind !== 'promo'; }
+  state.pdfCur = { key, cur, kind }; { const nb = $('#promoNoteBtn'); if (nb) nb.hidden = kind !== 'promo'; const pb = $('#promoPlanBtn'); if (pb) pb.hidden = kind !== 'promo'; const pg = $('#promoGuideLink'); if (pg) pg.hidden = kind !== 'promo'; }
   if (kind === 'daily') { const e = dailyEntry(key, cur); $('#pdfTitle').textContent = siteName(key) + ' · ' + dateLabel(cur) + ' 일일업무보고'; $('#pdfFrame').srcdoc = dailyReportHtml(key, cur, e); note.textContent = (pick && pick !== cur && !dailyEntry(key, pick)) ? dateLabel(pick) + ' 보고가 없어 가장 최근 보고를 표시합니다' : 'PDF 저장을 누르면 인쇄 창에서 "PDF로 저장"을 고를 수 있습니다'; }
   else if (kind === 'promo') { $('#pdfTitle').textContent = siteName(key) + ' · ' + monthLabel(cur) + ' 월간홍보'; $('#pdfFrame').srcdoc = promoHtml(key, cur); note.textContent = '입주자 안내용 자료입니다. "안내문"으로 인사말, "예정작업"으로 다음 달 작업을 넣으세요. PDF 저장·인쇄 시 내용과 사진을 모두 담아 A4 2쪽으로 자동 맞춤됩니다 (인쇄 창 배율은 기본값)'; }
   else { const r = siteReports(key).find(x => x.period === cur); $('#pdfTitle').textContent = siteName(key) + ' · ' + monthLabel(cur) + ' 월간업무보고'; $('#pdfFrame').srcdoc = monthlyReportHtml(r); note.textContent = 'PDF 저장을 누르면 인쇄 창에서 "PDF로 저장"을 고를 수 있습니다'; }
