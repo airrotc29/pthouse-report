@@ -3429,7 +3429,9 @@ function promoData(key, month) {
   return { dl, r, prev, fac, works, cm, byType, act, insp, author: (dl.slice().reverse().find(e => e.author) || {}).author || (r && r.author) || '' };
 }
 function promoHtml(key, month) {
-  const D = promoData(key, month), site = siteName(key), esc2 = esc, note = promoNoteGet(key, month);
+  /* 개인정보 보호: 세대 호수(예: 216호, 101동 1203호, B102호)는 ○○호로 가림 */
+  const hideUnit = t => String(t == null ? '' : t).replace(/([A-Za-z가-힣]?\d{1,4}\s*동\s*)?(제\s*)?[A-Za-z]?\d{2,5}(-\d{1,3})?\s*호(?![선기실점텔])/g, '○○호');
+  const D = promoData(key, month), site = siteName(key), esc2 = t => esc(hideUnit(t)), note = promoNoteGet(key, month);
   const sec = (n, t, x) => '<h2><span class="no">' + n + '</span>' + t + (x ? '<small>' + x + '</small>' : '') + '</h2>';
   const kp = (v, lb, cls) => '<div class="kp ' + (cls || '') + '"><span>' + lb + '</span><b>' + v + '</b></div>';
   const donut = (segs, big, small) => { const tot = segs.reduce((a, x) => a + x.v, 0), R = 52, C = 2 * Math.PI * R, live = segs.filter(x => x.v > 0), gap = live.length > 1 ? 3 : 0; let off = 0;
