@@ -3204,7 +3204,7 @@ function fmtArea(v) { return v == null ? '–' : comma(Math.round(v * 10) / 10) 
 function yearsSince(d) { if (!d) return ''; const a = new Date(d), b = new Date(); let m = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth()); if (b.getDate() < a.getDate()) m--; return Math.floor(m / 12) + '년 ' + (m % 12) + '개월'; }
 function bldCard(key, forSite) {
   const si = state.siteList.find(x => x.id === key) || {}, b = si.building;
-  if (!b) return forSite && !isMgr() && state.canWrite ? '<div class="card"><div class="hd"><h2>건축물대장</h2><span class="note">건축법 제38조 · 집합건축물대장 표제부</span></div><div class="bd"><div class="empty small">아직 등록된 건축물대장이 없습니다. 업로드 탭에서 세움터 발급 PDF를 올리면 세대수·승강기·주차·사용승인일 등이 여기에 표시됩니다.</div></div></div>' : '';
+  if (!b) return forSite && state.canWrite ? '<div class="card"><div class="hd"><h2>건축물대장</h2><span class="note">건축법 제38조 · 집합건축물대장 표제부</span></div><div class="bd"><div class="empty small">아직 등록된 건축물대장이 없습니다. 업로드 탭에서 세움터 발급 PDF를 올리면 세대수·승강기·주차·사용승인일 등이 여기에 표시됩니다.</div></div></div>' : '';
   const rr = siteReports(key).slice(-1)[0], ru = rr && rr.arrears ? rr.arrears.units : null, diff = (ru != null && b.units != null) ? ru - b.units : null;
   const tile = (lb, v, sub, lv) => '<div class="bt' + (lv ? ' ' + lv : '') + '"><span>' + lb + '</span><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
   const kv = (lb, v) => v ? '<div class="bkv"><span>' + lb + '</span><b>' + v + '</b></div>' : '';
@@ -3246,7 +3246,7 @@ function bindBuilding() {
   document.addEventListener('change', e => { if (e.target.id === 'bldIn') { handleBuildingFile(e.target.files[0]); e.target.value = ''; } });
   document.addEventListener('click', async e => {
     if (e.target.id === 'bldPick') { $('#bldIn').click(); return; }
-    if (e.target.id === 'bldSave') { if (!bldDraft) return; const key = $('#bldSite').value; e.target.disabled = true; try { if (bldFile) { e.target.textContent = '원본 PDF 올리는 중…'; bldDraft.file = await store.saveBuildingFile(key, bldFile); } await store.setSiteBuilding(key, bldDraft); toast(siteName(key) + ' 건축물대장을 저장했습니다' + (bldDraft.file && bldDraft.file.tooBig ? ' (3MB 초과로 원본 PDF는 저장하지 않았습니다)' : '')); $('#bldResult').innerHTML = '<div class="note">저장 완료 · 사업소별 탭에서 확인하세요.</div>'; bldDraft = null; bldFile = null; } catch (err) { toast('저장 실패: ' + (err.message || err)); e.target.disabled = false; e.target.textContent = '이 사업소에 저장'; } }
+    if (e.target.id === 'bldSave') { if (!bldDraft) return; const key = isMgr() ? mySite() : $('#bldSite').value; e.target.disabled = true; try { if (bldFile) { e.target.textContent = '원본 PDF 올리는 중…'; bldDraft.file = await store.saveBuildingFile(key, bldFile); } await store.setSiteBuilding(key, bldDraft); toast(siteName(key) + ' 건축물대장을 저장했습니다' + (bldDraft.file && bldDraft.file.tooBig ? ' (3MB 초과로 원본 PDF는 저장하지 않았습니다)' : '')); $('#bldResult').innerHTML = '<div class="note">저장 완료 · 사업소별 탭에서 확인하세요.</div>'; bldDraft = null; bldFile = null; } catch (err) { toast('저장 실패: ' + (err.message || err)); e.target.disabled = false; e.target.textContent = '이 사업소에 저장'; } }
     const fb = e.target.closest('[data-bldfile]'); if (fb) { openBuildingFile(fb.dataset.bldfile); return; }
     if (e.target.id === 'fileClose' || e.target.id === 'fileModal') { $('#fileModal').hidden = true; $('#fileFrame').src = 'about:blank'; return; }
   });
@@ -3676,7 +3676,14 @@ function makeSupabaseStore(client) {
       const { error } = await client.from('ledger').upsert(rows); if (error) throw new Error(error.message || error.code); reload();
     },
     async deleteLedger() { await q(client.from('ledger').delete().or('id.eq.main,id.like.site:*')); },
-    async setSiteBuilding(key, b) { await q(client.from('sites').update({ building: b }).eq('key', key)); },
+    async setSiteBuilding(key, b) {
+      const { error } = await client.rpc('set_site_building', { p_key: key, p_building: b });
+      if (error) {
+        if (!isMgr() && /set_site_building|function|schema cache/i.test(error.message || '')) await q(client.from('sites').update({ building: b }).eq('key', key));
+        else throw new Error(/set_site_building|schema cache/i.test(error.message || '') ? '서버 설정이 아직 안 되어 있습니다. 본사에 supabase/manager-upload.sql 실행을 요청하세요.' : (error.message || '저장 실패'));
+      }
+      state.siteList = state.siteList.map(x => x.id === key ? Object.assign({}, x, { building: b }) : x); reload();
+    },
     async saveBuildingFile(key, file) { const path = key + '/register.pdf'; const { error } = await client.storage.from('buildings').upload(path, file, { upsert: true, contentType: 'application/pdf' }); if (error) throw new Error('원본 PDF 업로드 실패: ' + error.message); return { name: file.name, size: file.size, path }; },
     async buildingFileUrl(f) { if (!f || !f.path) return null; const { data, error } = await client.storage.from('buildings').createSignedUrl(f.path, 3600); if (error) throw new Error(error.message); return data.signedUrl; },
     async deleteSite(id) { await q(client.from('sites').update({ active: false }).eq('key', id)); },
