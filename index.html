@@ -1133,7 +1133,7 @@ body.manager .hq-only { display: none !important; }
 
 <header class="top">
   <div class="top-in">
-    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"> <path d="M14 64 A 40 40 0 0 1 82 26" fill="none" stroke="#1e6fb8" stroke-width="15" stroke-linecap="round"/> <path d="M36 20 A 36 36 0 0 1 86 48" fill="none" stroke="#5aa9e6" stroke-width="7" stroke-linecap="round" opacity=".9"/> <path d="M24 82 A 42 42 0 0 0 88 62" fill="none" stroke="#5db431" stroke-width="13" stroke-linecap="round"/> </svg><div class="bt"><h1>사업소 보고 현황판</h1><span class="sub">(주)파트너스종합관리 · 월간·일일업무보고 통합 관리 · <span id="buildTag" title="화면 버전">v1209e</span></span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"> <path d="M14 64 A 40 40 0 0 1 82 26" fill="none" stroke="#1e6fb8" stroke-width="15" stroke-linecap="round"/> <path d="M36 20 A 36 36 0 0 1 86 48" fill="none" stroke="#5aa9e6" stroke-width="7" stroke-linecap="round" opacity=".9"/> <path d="M24 82 A 42 42 0 0 0 88 62" fill="none" stroke="#5db431" stroke-width="13" stroke-linecap="round"/> </svg><div class="bt"><h1>사업소 보고 현황판</h1><span class="sub">(주)파트너스종합관리 · 월간·일일업무보고 통합 관리 · <span id="buildTag" title="화면 버전">v1209f</span></span></div></div>
     <div class="top-ctl">
       <label class="small fg2" for="monthSel">보고 월</label>
       <select id="monthSel" aria-label="보고 월"></select>
@@ -1172,6 +1172,10 @@ body.manager .hq-only { display: none !important; }
   <section class="view" id="view-webc" hidden></section>
   <section class="view" id="view-daily" hidden>
     <div hidden><input type="month" id="dailyMonth" aria-label="일일보고 월"><div id="dailyMatrix"></div></div>
+    <div class="card" id="dailyFormCard">
+      <div class="hd"><h2 id="dailyFormTitle">일일업무 보고 작성</h2><span class="row" id="dImpRow" hidden style="gap:8px"><button type="button" class="btn sm" id="dImpBtn" title="다른 곳(브라우저 임시 저장 등)에서 내보낸 일일보고 파일(.json)을 이 사업소 보고로 저장합니다">일일보고 가져오기</button><input type="file" id="dImpIn" accept=".json,application/json" hidden></span><span class="note">정상인 항목은 그대로 두고 이상·민원·사고만 입력하면 됩니다. 입력 중인 내용은 이 브라우저에 임시 저장됩니다.</span></div>
+      <div class="bd" id="dailyFormWrap"></div>
+    </div>
     <div class="card" id="dailySearchCard">
       <div class="hd"><h2>지난 일일보고 검색</h2><span class="note" id="dsCount"></span></div>
       <div class="bd">
@@ -1183,10 +1187,6 @@ body.manager .hq-only { display: none !important; }
         </div>
         <div id="dsList"></div>
       </div>
-    </div>
-    <div class="card" id="dailyFormCard">
-      <div class="hd"><h2 id="dailyFormTitle">일일업무 보고 작성</h2><span class="row" id="dImpRow" hidden style="gap:8px"><button type="button" class="btn sm" id="dImpBtn" title="다른 곳(브라우저 임시 저장 등)에서 내보낸 일일보고 파일(.json)을 이 사업소 보고로 저장합니다">일일보고 가져오기</button><input type="file" id="dImpIn" accept=".json,application/json" hidden></span><span class="note">정상인 항목은 그대로 두고 이상·민원·사고만 입력하면 됩니다. 입력 중인 내용은 이 브라우저에 임시 저장됩니다.</span></div>
-      <div class="bd" id="dailyFormWrap"></div>
     </div>
   </section>
   <section class="view" id="view-upload" hidden>
@@ -2707,7 +2707,7 @@ const rid = () => Math.random().toString(36).slice(2, 9);
 const pidOf = r => r.pid || (r.pid = rid());
 const rowPhotos = (e, pre, r) => (r && r.pid && e && e.checkPhotos && e.checkPhotos[pre + r.pid]) || [];
 function phStrip(key) { const a = (state.draft.checkPhotos || {})[key] || []; return '<div class="ckph">' + a.map((u, i) => '<span class="phth"><img src="' + u + '" alt="사진"><button type="button" class="phrm" data-phrm="' + key + ':' + i + '" aria-label="사진 삭제">✕</button></span>').join('') + (a.length < PHOTO_MAX ? '<label class="btn sm phadd">📷 사진 추가<input type="file" accept="image/*" multiple data-ckph="' + key + '" hidden></label>' : '') + '</div>'; }
-const ROW = { staffExtra: () => ({ role: '', count: '' }), works: () => ({ vendor: '', desc: '', time: '', safety: [], pid: rid() }), complaints: () => ({ unit: '', type: '', desc: '', result: '', status: 'done', pid: rid() }), incidents: () => ({ type: '', time: '', desc: '', action: '', r119: false, r112: false, rins: false }), directives: () => ({ text: '', status: 'todo' }) };
+const ROW = { staffExtra: () => ({ role: '', count: '' }), works: () => ({ vendor: '', desc: '', time: '', safety: [], pid: rid() }), complaints: () => ({ unit: '', type: '', desc: '', result: '', status: 'done', pid: rid() }), incidents: () => ({ type: '', time: '', desc: '', action: '', r119: false, r112: false, rins: false, pid: rid() }), directives: () => ({ text: '', status: 'todo' }) };
 /* 서명: 작성자(관리소장) 서명은 일일보고 작성 화면의 "서명하기", 본사 확인 서명은 PDF 화면의 "본사 확인 서명" */
 const HQ_SIGNER = '황윤호';
 const localDay = iso => kstDay(iso);
@@ -2771,7 +2771,7 @@ function entryFromDraft(d) {
   const staffN = ['mgr', 'worker', 'clean', 'guard'].reduce((a, k) => a + (staffDetail[k] || 0), 0) + extra.reduce((a, x) => a + x.count, 0);
   const repOf = i => [i.r119 && '119', i.r112 && '112', i.rins && '보험'].filter(Boolean);
   return {
-    v: 2, date: d.date, author: d.author.trim(), role: d.role, sign: d.sign || null, hqSign: d.hqSign || null, checkPhotos: Object.fromEntries(Object.entries(d.checkPhotos || {}).filter(([k, v]) => v && v.length && (!/^[wc]_/.test(k) || works.some(w => 'w_' + w.pid === k) || complaints.some(c => 'c_' + c.pid === k)))), staff: staffN || null, staffDetail,
+    v: 2, date: d.date, author: d.author.trim(), role: d.role, sign: d.sign || null, hqSign: d.hqSign || null, checkPhotos: Object.fromEntries(Object.entries(d.checkPhotos || {}).filter(([k, v]) => v && v.length && (!/^[wci]_/.test(k) || works.some(w => 'w_' + w.pid === k) || complaints.some(c => 'c_' + c.pid === k) || incidents.some(x => 'i_' + x.pid === k)))), staff: staffN || null, staffDetail,
     checks: d.checks, checkNotes: Object.fromEntries(Object.keys(d.checkNotes).filter(k => d.checkNotes[k] && d.checkNotes[k].trim() && (d.checks[k] === 'bad' || d.checks[k] === 'fix')).map(k => [k, d.checkNotes[k].trim()])),
     works, complaintsDetail: complaints, arrearsAct: nums(d.arrears), incidents, moves: Object.assign(nums(d.moves), { rate: occStats(d).rate == null ? null : +occStats(d).rate.toFixed(1) }), directives,
     planLines: L(d.plans), requests: L(d.requests), memo: L(d.memo), urgent: !!d.urgent,
@@ -2888,7 +2888,7 @@ function renderDailyForm(force) {
   h += fsec(5, '관리비 · 체납 독촉', '독촉 활동 건수', '',
     '<div class="statin">' + numI('arrears.calls', d.arrears.calls, '독촉 전화', '건') + numI('arrears.sms', d.arrears.sms, '독촉 문자', '건') + numI('arrears.visits', d.arrears.visits, '방문', '건') + numI('arrears.promises', d.arrears.promises, '납부약속', '세대') + '</div>');
   h += fsec(6, '안전 · 사고 · 긴급', '유형을 고르고 시각 · 내용 · 조치 · 신고를 적습니다', add('incidents', '사고·특이사항 추가') + '<button type="button" class="urgbtn" data-urg aria-pressed="' + (!!d.urgent) + '"><i></i>본사 즉시 확인 (긴급)</button>',
-    (d.incidents.length ? d.incidents.map((x, i) => '<div class="irow ' + incSev(x.type) + '"><div class="irh">' + rno(i) + tchips('incidents.' + i + '.type', x.type, INC_TYPES, 'danger') + rm('incidents', i) + '</div><div class="irb"><div class="g1">' + inp('incidents.' + i + '.time', x.time, 'placeholder="발생 시각"') + '</div><div class="g3">' + inp('incidents.' + i + '.desc', x.desc, 'placeholder="무슨 일이 있었는지"') + '</div><div class="g2">' + inp('incidents.' + i + '.action', x.action, 'placeholder="조치 내용"') + '</div></div><div class="irf"><span class="irl">신고</span>' + tg('incidents.' + i + '.r119', x.r119, '119') + tg('incidents.' + i + '.r112', x.r112, '112') + tg('incidents.' + i + '.rins', x.rins, '보험') + '</div></div>').join('') : empty('사고·특이사항이 없으면 비워 두세요.')), d.urgent ? 'urgentfs' : '');
+    (d.incidents.length ? d.incidents.map((x, i) => '<div class="irow ' + incSev(x.type) + '"><div class="irh">' + rno(i) + tchips('incidents.' + i + '.type', x.type, INC_TYPES, 'danger') + rm('incidents', i) + '</div><div class="irb"><div class="g1">' + inp('incidents.' + i + '.time', x.time, 'placeholder="발생 시각"') + '</div><div class="g3">' + inp('incidents.' + i + '.desc', x.desc, 'placeholder="무슨 일이 있었는지"') + '</div><div class="g2">' + inp('incidents.' + i + '.action', x.action, 'placeholder="조치 내용"') + '</div></div><div class="irf"><span class="irl">신고</span>' + tg('incidents.' + i + '.r119', x.r119, '119') + tg('incidents.' + i + '.r112', x.r112, '112') + tg('incidents.' + i + '.rins', x.rins, '보험') + '</div>' + phStrip('i_' + pidOf(x)) + '</div>').join('') : empty('사고·특이사항이 없으면 비워 두세요.')), d.urgent ? 'urgentfs' : '');
   h += fsec(7, '입주 현황', '입주세대 · 공실세대를 적으면 입주율이 계산됩니다', '',
     '<div class="mvtiles">' + [['occupied', '입주세대', 'M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20 M10 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6 M20 20v-1.2a3 3 0 0 0-2.2-2.9 M15 5.2a3 3 0 0 1 0 5.6'], ['vacant', '공실세대', 'M4 20V8l8-5 8 5v12 M4 20h16 M10 20v-6h4v6 M9 11h.01 M15 11h.01']].map(x => '<label class="mv ' + x[0] + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + x[2] + '"/></svg><span class="mvl">' + x[1] + '</span><input type="number" min="0" inputmode="numeric" data-f="moves.' + x[0] + '" value="' + esc(d.moves[x[0]] == null ? '' : d.moves[x[0]]) + '" placeholder="0"><small>세대</small></label>').join('') +
     '<div class="mv rate" id="occTile">' + occTile(d) + '</div></div>');
@@ -2931,7 +2931,7 @@ function bindDaily() {
     const ad = e.target.closest('[data-add]');
     if (ad) { const k = ad.dataset.add; if (!Array.isArray(state.draft[k])) state.draft[k] = []; state.draft[k].push(ROW[k]()); renderDailyForm(true); const first = $('[data-f^="' + k + '.' + (state.draft[k].length - 1) + '."]', wrap); if (first) first.focus(); saveDraft(); return; }
     const rmb = e.target.closest('[data-rm]');
-    if (rmb) { const [k, i] = rmb.dataset.rm.split(':'); const rr = state.draft[k][+i]; if (rr && rr.pid && state.draft.checkPhotos && (k === 'works' || k === 'complaints')) delete state.draft.checkPhotos[(k === 'works' ? 'w_' : 'c_') + rr.pid]; state.draft[k].splice(+i, 1); renderDailyForm(true); saveDraft(); return; }
+    if (rmb) { const [k, i] = rmb.dataset.rm.split(':'); const rr = state.draft[k][+i]; if (rr && rr.pid && state.draft.checkPhotos && (k === 'works' || k === 'complaints' || k === 'incidents')) delete state.draft.checkPhotos[(k === 'works' ? 'w_' : k === 'complaints' ? 'c_' : 'i_') + rr.pid]; state.draft[k].splice(+i, 1); renderDailyForm(true); saveDraft(); return; }
     if (e.target.id === 'dPrev') { const p = prevEntryOf(state.draft.key, state.draft.date); if (!p) { toast('이 사업소의 이전 일일보고가 없습니다'); return; } const pd = draftFromEntry(p, state.draft.key, state.draft.date); Object.assign(state.draft, { author: state.draft.author || pd.author, role: state.draft.role || pd.role, staff: pd.staff, staffExtra: pd.staffExtra, extraFor: state.draft.key, checks: pd.checks, checkNotes: {}, directives: pd.directives.filter(x => x.status !== 'done') }); renderDailyForm(true); saveDraft(); toast(dateLabel(p.date) + ' 보고에서 인원 · 점검 상태 · 미완료 지시를 가져왔습니다'); return; }
     if (e.target.id === 'dSign') { const d = state.draft, nm = (d.author || '').trim() || (state.me && state.me.name) || ''; if (!nm) { toast('작성자(관리소장) 이름을 먼저 입력하세요'); const a = $('[data-f="author"], #dAuthor'); if (a) a.focus(); return; } d.author = d.author || nm; const ai = $('#dAuthor'); if (ai) ai.value = d.author; d.sign = { name: nm, at: new Date().toISOString() }; $('#signBox').innerHTML = signBoxHtml(d); toast(nm + ' 서명했습니다. 저장하면 반영됩니다'); return; }
     if (e.target.id === 'dSignOff') { state.draft.sign = null; $('#signBox').innerHTML = signBoxHtml(state.draft); return; }
@@ -3374,7 +3374,7 @@ function dailyReportHtml(key, date, e) {
     body += sec(5, '관리비 · 체납 독촉') + '<div class="kpis k4">' + [['calls', '독촉 전화', '건'], ['sms', '독촉 문자', '건'], ['visits', '방문', '건'], ['promises', '납부 약속', '세대']].map(x => '<div class="kp"><span>' + x[1] + '</span><b>' + (N(ar[x[0]]) == null ? '–' : N(ar[x[0]])) + '<small>' + x[2] + '</small></b></div>').join('') + '</div>' + (N(ar.collected) ? '<div class="box"><b>당일 수납액</b>' + won(ar.collected) + '</div>' : '');
     /* 6 안전·사고 */
     const inc = e.incidents || [];
-    body += sec(6, '안전 · 사고 · 긴급', (e.urgent ? '긴급 보고' : '') + (inc.length ? (e.urgent ? ' · ' : '') + inc.length + '건' : (e.urgent ? '' : '없음'))) + (e.urgent ? '<p class="urgent">본사 즉시 확인 요청 (긴급)</p>' : '') + (inc.length ? '<div class="cards">' + inc.map((x, i) => '<div class="cd" style="border-left-color:#b3261e"><div class="cdh"><b>' + (i + 1) + '. ' + T(x.type || '사고') + '</b>' + (x.time ? '<span>' + esc(x.time) + '</span>' : '') + [x.r119 && '119 신고', x.r112 && '112 신고', x.rins && '보험 접수'].filter(Boolean).map(t => pill('crit', t)).join('') + '</div><div class="cdb">' + T(x.desc) + '</div><div class="cdf">조치 · ' + T(x.action) + '</div></div>').join('') + '</div>' : (e.urgent ? '' : '<p class="none">사고 없음</p>'));
+    body += sec(6, '안전 · 사고 · 긴급', (e.urgent ? '긴급 보고' : '') + (inc.length ? (e.urgent ? ' · ' : '') + inc.length + '건' : (e.urgent ? '' : '없음'))) + (e.urgent ? '<p class="urgent">본사 즉시 확인 요청 (긴급)</p>' : '') + (inc.length ? '<div class="cards">' + inc.map((x, i) => '<div class="cd" style="border-left-color:#b3261e"><div class="cdh"><b>' + (i + 1) + '. ' + T(x.type || '사고') + '</b>' + (x.time ? '<span>' + esc(x.time) + '</span>' : '') + [x.r119 && '119 신고', x.r112 && '112 신고', x.rins && '보험 접수'].filter(Boolean).map(t => pill('crit', t)).join('') + '</div><div class="cdb">' + T(x.desc) + '</div><div class="cdf">조치 · ' + T(x.action) + '</div>' + cph(rowPhotos(e, 'i_', x)) + '</div>').join('') + '</div>' : (e.urgent ? '' : '<p class="none">사고 없음</p>'));
     /* 7 입주 */
     const occ = N(mv.occupied), vac = N(mv.vacant), total = (occ != null && vac != null) ? occ + vac : unitsTot, rate = mv.rate != null ? mv.rate : (occ != null && total ? +(100 * occ / total).toFixed(1) : null);
     body += sec(7, '입주 현황', total ? '총 ' + comma(total) + '세대 기준' : '') + '<div class="row1"><div class="rg"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="none" stroke="#e6ebf2" stroke-width="9"/><circle cx="40" cy="40" r="34" fill="none" stroke="#2f5f93" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (2 * Math.PI * 34 * Math.max(0, Math.min(1, (rate || 0) / 100))).toFixed(1) + ' 999" transform="rotate(-90 40 40)"/></svg><div class="rgt"><b>' + (rate == null ? '–' : rate + '%') + '</b><span>입주율</span></div></div><div class="kpis k3"><div class="kp"><span>입주세대</span><b>' + (occ == null ? '–' : comma(occ)) + '</b></div><div class="kp"><span>공실세대</span><b>' + (vac == null ? '–' : comma(vac)) + '</b></div><div class="kp"><span>총 세대</span><b>' + (total ? comma(total) : '–') + '</b></div></div></div>';
