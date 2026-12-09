@@ -1133,7 +1133,7 @@ body.manager .hq-only { display: none !important; }
 
 <header class="top">
   <div class="top-in">
-    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"> <path d="M14 64 A 40 40 0 0 1 82 26" fill="none" stroke="#1e6fb8" stroke-width="15" stroke-linecap="round"/> <path d="M36 20 A 36 36 0 0 1 86 48" fill="none" stroke="#5aa9e6" stroke-width="7" stroke-linecap="round" opacity=".9"/> <path d="M24 82 A 42 42 0 0 0 88 62" fill="none" stroke="#5db431" stroke-width="13" stroke-linecap="round"/> </svg><div class="bt"><h1>사업소 보고 현황판</h1><span class="sub">(주)파트너스종합관리 · 월간·일일업무보고 통합 관리 · <span id="buildTag" title="화면 버전">v1209a</span></span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"> <path d="M14 64 A 40 40 0 0 1 82 26" fill="none" stroke="#1e6fb8" stroke-width="15" stroke-linecap="round"/> <path d="M36 20 A 36 36 0 0 1 86 48" fill="none" stroke="#5aa9e6" stroke-width="7" stroke-linecap="round" opacity=".9"/> <path d="M24 82 A 42 42 0 0 0 88 62" fill="none" stroke="#5db431" stroke-width="13" stroke-linecap="round"/> </svg><div class="bt"><h1>사업소 보고 현황판</h1><span class="sub">(주)파트너스종합관리 · 월간·일일업무보고 통합 관리 · <span id="buildTag" title="화면 버전">v1209b</span></span></div></div>
     <div class="top-ctl">
       <label class="small fg2" for="monthSel">보고 월</label>
       <select id="monthSel" aria-label="보고 월"></select>
@@ -1243,7 +1243,6 @@ body.manager .hq-only { display: none !important; }
 <div id="fileModal" class="pdfmodal" hidden><div class="pdfbox"><div class="pdfbar"><b id="fileTitle">원본 파일</b><span class="note" id="fileNote"></span><a class="btn sm" id="fileOpen" target="_blank" rel="noopener">새 창에서 열기</a><button class="btn sm" id="fileClose">닫기</button></div><iframe id="fileFrame" title="원본 파일 미리보기"></iframe></div></div>
 <div id="installHelp" class="sheet" hidden><div class="sheet-in"><b>바탕화면 · 홈 화면 바로가기</b><p class="small muted" id="installLead" style="margin:6px 0 10px"></p><div id="installActions" class="instact"></div><div class="eyebrow" style="margin:12px 0 4px">직접 만드는 방법</div><ol id="installSteps"></ol><button class="btn primary" id="installClose">닫기</button></div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="parser.js"></script>
 <script src="ledger.js"></script>
@@ -1282,6 +1281,8 @@ const isDateStr = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
 const isNothing = t => !t || /^(없음|이상없음|해당없음|해당무|해당사항없음|특이사항없음|-)$/.test(sq(t));
 const isDone = t => /완료|합격|적합|이상없|정상|실시/.test(sq(t));
 const isNA = t => /^(해당없음|해당무|해당사항없음|없음|-|x|X)$/.test(sq(t));
+/* 엑셀 읽기 라이브러리(약 900KB)는 첫 화면을 늦추므로 엑셀을 올릴 때만 불러옵니다 */
+let xlsxP = null; function needXLSX() { if (window.XLSX) return Promise.resolve(); return xlsxP || (xlsxP = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; sc.onload = ok; sc.onerror = () => { xlsxP = null; no(new Error('엑셀 읽기 도구를 불러오지 못했습니다. 인터넷 연결을 확인하세요')); }; document.head.appendChild(sc); })); }
 let toastT; function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 2600); }
 const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -2332,8 +2333,8 @@ async function handleLedgerFile(file) {
   const box = $('#ldResult'); if (!file) return;
   box.innerHTML = '<div class="note">엑셀을 읽는 중입니다…</div>';
   try {
-    if (!window.XLSX) throw new Error('엑셀 라이브러리를 불러오지 못했습니다. 네트워크를 확인하고 새로고침하세요');
-    const data = parseLedgerBuffer(await file.arrayBuffer()), cum = data.cumulative, tot = cum && cum.total ? ((cum.total.c || {}).u || 0) + ((cum.total.f || {}).u || 0) : null;
+    await needXLSX();
+    await needXLSX(); const data = parseLedgerBuffer(await file.arrayBuffer()), cum = data.cumulative, tot = cum && cum.total ? ((cum.total.c || {}).u || 0) + ((cum.total.f || {}).u || 0) : null;
     ldDraft = { data, fileName: file.name };
     box.innerHTML = '<div class="row"><button class="btn primary" id="ldSave">이 장부로 저장</button><span class="note">' + esc(file.name) + '</span></div>' +
       '<div class="mini" style="grid-template-columns:repeat(4,minmax(0,1fr))">' + [[Object.keys(data.months).length + '개월', '월별 시트' + (data.latest ? ' · 최신 ' + data.latest : ''), ''], [cum ? cum.rows.length + '곳' : '–', '총괄표 현장', ''], [data.updated || '–', '총괄표 기준일', ''], [tot == null ? '–' : krw(tot) + '원', '총 미수채권', tot ? 'serious' : '']].map(x => '<div class="mt ' + x[2] + '"><b>' + x[0] + '</b><span>' + x[1] + '</span></div>').join('') + '</div>' +
@@ -3065,9 +3066,10 @@ function matchPendingSite(p) {
 async function addFiles(files) {
   const arr = Array.from(files || []).filter(f => /\.xls[xm]?$/i.test(f.name));
   if (!arr.length) { toast('엑셀 파일(.xlsx)만 올릴 수 있습니다.'); return; }
-  if (!window.XLSX || !window.ReportParser) { toast('엑셀 읽기 모듈을 아직 불러오지 못했습니다. 잠시 후 다시 시도하세요.'); return; }
+  try { await needXLSX(); } catch (e) { toast(e.message); return; }
+  if (!window.ReportParser) { toast('엑셀 읽기 모듈을 아직 불러오지 못했습니다. 잠시 후 다시 시도하세요.'); return; }
   for (const f of arr) {
-    try { const rec = await ReportParser.parseFile(f); matchPendingSite(rec); state.pending = state.pending.filter(p => p.fileName !== rec.fileName); state.pending.push(rec); }
+    try { await needXLSX(); const rec = await ReportParser.parseFile(f); matchPendingSite(rec); state.pending = state.pending.filter(p => p.fileName !== rec.fileName); state.pending.push(rec); }
     catch (err) { toast(f.name + ' 읽기 실패: ' + (err.message || err)); }
   }
   renderUpload();
