@@ -1113,7 +1113,7 @@ body.manager .hq-only { display: none !important; }
 
 <header class="top">
   <div class="top-in">
-    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"> <path d="M14 64 A 40 40 0 0 1 82 26" fill="none" stroke="#1e6fb8" stroke-width="15" stroke-linecap="round"/> <path d="M36 20 A 36 36 0 0 1 86 48" fill="none" stroke="#5aa9e6" stroke-width="7" stroke-linecap="round" opacity=".9"/> <path d="M24 82 A 42 42 0 0 0 88 62" fill="none" stroke="#5db431" stroke-width="13" stroke-linecap="round"/> </svg><div class="bt"><h1>사업소 보고 현황판</h1><span class="sub">(주)파트너스종합관리 · 월간·일일업무보고 통합 관리 · <span id="buildTag" title="화면 버전">v1209b</span></span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"> <path d="M14 64 A 40 40 0 0 1 82 26" fill="none" stroke="#1e6fb8" stroke-width="15" stroke-linecap="round"/> <path d="M36 20 A 36 36 0 0 1 86 48" fill="none" stroke="#5aa9e6" stroke-width="7" stroke-linecap="round" opacity=".9"/> <path d="M24 82 A 42 42 0 0 0 88 62" fill="none" stroke="#5db431" stroke-width="13" stroke-linecap="round"/> </svg><div class="bt"><h1>사업소 보고 현황판</h1><span class="sub">(주)파트너스종합관리 · 월간·일일업무보고 통합 관리 · <span id="buildTag" title="화면 버전">v1209c</span></span></div></div>
     <div class="top-ctl">
       <label class="small fg2" for="monthSel">보고 월</label>
       <select id="monthSel" aria-label="보고 월"></select>
@@ -3776,7 +3776,7 @@ function makeSupabaseStore(client) {
     state.webc = (wRes && !wRes.error && wRes.data ? wRes.data : []).map(x => ({ id: x.id, code: x.code, siteKey: x.site_key, category: x.category, title: x.title, body: x.body, unit: x.unit || '', name: x.name || '', contact: x.contact || '', status: x.status, answer: x.answer || '', answeredBy: x.answered_by || '', answeredAt: x.answered_at || '', createdAt: x.created_at }));
     const lrow = (lRes && !lRes.error && lRes.data && lRes.data[0]) ? lRes.data[0] : null;
     state.ledger = (!isMgr() && lrow) ? { data: lrow.data, fileName: lrow.file_name || '', uploadedAt: lrow.uploaded_at } : null; state.ledgerSite = (isMgr() && lrow) ? lrow.data : null;
-    state.canWrite = true; state.loaded = true; onData();
+    state.canWrite = true; state.loaded = true; onData(); saveBootCache();
   }
   const reload = () => { clearTimeout(timer); timer = setTimeout(() => { loading = loadAll().catch(e => console.error(e)); }, 400); };
   const q = async p => { const { error } = await p; if (error) throw new Error(error.message || error.code); reload(); };
@@ -3857,13 +3857,28 @@ function applyRole() {
   if (isMgr()) { state.site = me.site_key; if (!allowed.includes(state.tab)) state.tab = 'daily'; }
   setTab(state.tab);
 }
-async function afterLogin() {
-  const u = await sb.auth.getUser(); if (!u.data.user) { showGate('login'); return; }
-  const { data: p, error } = await sb.from('profiles').select('*').eq('id', u.data.user.id).single();
-  if (error || !p) { await sb.auth.signOut(); showGate('login', '이 계정에 연결된 사업소·역할 정보가 없습니다. 본사에 문의하세요.'); return; }
+/* 빠른 시작: 마지막으로 불러온 화면 데이터를 이 기기에 저장해 두었다가 바로 보여 주고, 최신 데이터는 뒤에서 받아 바꿉니다 (사진 제외, 로그아웃 때 삭제) */
+const BOOT_KEY = 'pth.boot', BOOT_FIELDS = ['siteList', 'reports', 'dailies', 'acks', 'orders', 'meetings', 'chat', 'ledger', 'ledgerSite', 'webc'];
+function saveBootCache() {
+  if (!state.uid || !state.me) return;
+  try { const o = { v: 1, uid: state.uid, me: state.me, at: Date.now() }; BOOT_FIELDS.forEach(k => { o[k] = state[k]; });
+    localStorage.setItem(BOOT_KEY, JSON.stringify(o, (k, v) => (k === 'checkPhotos' || k === '_phOk') ? undefined : v)); } catch (e) { try { localStorage.removeItem(BOOT_KEY); } catch (x) {} }
+}
+function clearBootCache() { try { localStorage.removeItem(BOOT_KEY); } catch (e) {} }
+async function afterLogin(session) {
+  if (!session) { const r = await sb.auth.getSession(); session = r.data && r.data.session; }
+  const user = session && session.user; if (!user) { showGate('login'); return; }
+  state.uid = user.id;
+  let c = null; try { c = JSON.parse(localStorage.getItem(BOOT_KEY) || 'null'); } catch (e) { c = null; }
+  const fast = !!(c && c.v === 1 && c.uid === user.id && c.me && !c.me.must_change_pw);
+  if (fast) { state.me = c.me; BOOT_FIELDS.forEach(k => { if (c[k] !== undefined) state[k] = c[k]; }); state.canWrite = true; state.loaded = true; hideGate(); applyRole(); onData(); }
+  const prof = sb.from('profiles').select('*').eq('id', user.id).single();
+  const { data: p, error } = await prof;
+  if (error || !p) { clearBootCache(); await sb.auth.signOut(); showGate('login', '이 계정에 연결된 사업소·역할 정보가 없습니다. 본사에 문의하세요.'); return; }
+  const roleChanged = fast && (p.role !== c.me.role || p.site_key !== c.me.site_key);
   state.me = p;
   if (p.must_change_pw) { showGate('pw'); return; }
-  hideGate(); applyRole();
+  if (!fast || roleChanged) { if (roleChanged) { clearBootCache(); BOOT_FIELDS.forEach(k => { state[k] = k === 'ledger' || k === 'ledgerSite' ? null : []; }); state.loaded = false; } hideGate(); applyRole(); }
   try { await store.init(); } catch (e) { toast('데이터를 불러오지 못했습니다: ' + (e.message || e)); }
   applyRole();
 }
@@ -3895,10 +3910,10 @@ function bindAuth() {
     if (!state.loaded) { applyRole(); try { await store.init(); } catch (err) { toast('데이터를 불러오지 못했습니다: ' + (err.message || err)); } applyRole(); }
   });
   $('#pwCancel').addEventListener('click', () => hideGate());
-  $('#pwLogout').addEventListener('click', async () => { await sb.auth.signOut(); state.me = null; location.reload(); });
+  $('#pwLogout').addEventListener('click', async () => { clearBootCache(); await sb.auth.signOut(); state.me = null; location.reload(); });
   document.addEventListener('click', async e => {
     if (e.target.id === 'pwOpen') showGate('pw');
-    if (e.target.id === 'logoutBtn') { await sb.auth.signOut(); state.me = null; location.reload(); }
+    if (e.target.id === 'logoutBtn') { clearBootCache(); await sb.auth.signOut(); state.me = null; location.reload(); }
   });
 }
 async function bootSupabase(cfg) {
@@ -3906,8 +3921,8 @@ async function bootSupabase(cfg) {
   store = makeSupabaseStore(sb);
   renderMonthSel(); setTab(state.tab); bindAuth();
   const { data } = await sb.auth.getSession();
-  if (data && data.session) await afterLogin(); else showGate('login');
-  sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { state.me = null; showGate('login'); } });
+  if (data && data.session) await afterLogin(data.session); else showGate('login');
+  sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { clearBootCache(); state.me = null; showGate('login'); } });
 }
 
 /* ===================== 전역 이벤트 ===================== */
