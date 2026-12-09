@@ -1113,7 +1113,7 @@ body.manager .hq-only { display: none !important; }
 
 <header class="top">
   <div class="top-in">
-    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"> <path d="M14 64 A 40 40 0 0 1 82 26" fill="none" stroke="#1e6fb8" stroke-width="15" stroke-linecap="round"/> <path d="M36 20 A 36 36 0 0 1 86 48" fill="none" stroke="#5aa9e6" stroke-width="7" stroke-linecap="round" opacity=".9"/> <path d="M24 82 A 42 42 0 0 0 88 62" fill="none" stroke="#5db431" stroke-width="13" stroke-linecap="round"/> </svg><div class="bt"><h1>사업소 보고 현황판</h1><span class="sub">(주)파트너스종합관리 · 월간·일일업무보고 통합 관리 · <span id="buildTag" title="화면 버전">v1209f</span></span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"> <path d="M14 64 A 40 40 0 0 1 82 26" fill="none" stroke="#1e6fb8" stroke-width="15" stroke-linecap="round"/> <path d="M36 20 A 36 36 0 0 1 86 48" fill="none" stroke="#5aa9e6" stroke-width="7" stroke-linecap="round" opacity=".9"/> <path d="M24 82 A 42 42 0 0 0 88 62" fill="none" stroke="#5db431" stroke-width="13" stroke-linecap="round"/> </svg><div class="bt"><h1>사업소 보고 현황판</h1><span class="sub">(주)파트너스종합관리 · 월간·일일업무보고 통합 관리 · <span id="buildTag" title="화면 버전">v1209g</span></span></div></div>
     <div class="top-ctl">
       <label class="small fg2" for="monthSel">보고 월</label>
       <select id="monthSel" aria-label="보고 월"></select>
@@ -3460,7 +3460,7 @@ function promoData(key, month) {
     return { key: c[0], name: c[1], desc: c[2], photos, days: seq.length, issues: bad.length, first: bad[0] ? bad[0].date : '', lastBad: bad.length ? bad[bad.length - 1].date : '', notes, resolved: bad.length > 0 && last && last.st === 'ok', open: last && (last.st === 'bad' || last.st === 'fix') };
   });
   const works = dl.flatMap(e => (e.works || []).map(w => ({ date: e.date, vendor: w.vendor, desc: w.desc, photos: rowPhotos(e, 'w_', w).slice(0, 2) })));
-  const cm = dl.flatMap(e => (e.complaintsDetail || []).map(c => Object.assign({ date: e.date }, c)));
+  const cm = dl.flatMap(e => (e.complaintsDetail || []).map(c => Object.assign({ date: e.date, photos: rowPhotos(e, 'c_', c).slice(0, 1) }, c)));
   const byType = {}; cm.forEach(c => { const t = c.type || '기타'; byType[t] = (byType[t] || 0) + 1; });
   const act = { calls: 0, sms: 0, visits: 0, promises: 0, collected: 0 }; dl.forEach(e => { const a = e.arrearsAct || {}; Object.keys(act).forEach(k => { act[k] += +a[k] || 0; }); });
   const insp = r ? (r.inspections || []).map(i => ({ name: i.item, due: i.due, done: i.done, st: inspStatus(i) })) : [];
@@ -3592,7 +3592,7 @@ function promoHtml(key, month) {
   body += sec(2, '민원 처리 실적', D.cm.length ? '접수 ' + D.cm.length + '건 · 처리 완료 ' + cmDone + '건' + (cmOpen ? ' · 처리 진행 ' + cmOpen + '건' : '') : '접수 민원 없음') +
     (D.cm.length ? '<div class="fstat f3"><div><b>' + D.cm.length + '<small>건</small></b><span>민원 접수 · 응대</span></div><div><b>' + cmDone + '<small>건</small></b><span>처리 완료</span></div><div><b>' + Math.round(100 * cmDone / D.cm.length) + '<small>%</small></b><span>처리율</span></div></div>' +
       '<div class="tchips"><span class="tl0">유형별</span>' + types.map(t => '<span class="tc">' + esc2(t) + ' <b>' + D.byType[t] + '</b></span>').join('') + '</div>' : '') +
-    (D.cm.length ? '<table class="nw n1 n2 n5"><tr><th>접수일</th><th>유형</th><th>민원 내용</th><th>처리 결과</th><th>상태</th></tr>' + D.cm.map(c => '<tr><td>' + esc2(dateLabel(c.date).replace(/^\d{4}\./, '')) + '</td><td>' + esc2(c.type || '기타') + '</td><td>' + esc2(one(c.desc) || '–') + '</td><td>' + esc2(one(c.result) || '–') + '</td><td>' + (c.status === 'open' ? '<span class="pl pl-na">처리 진행</span>' : '<span class="pl pl-good">처리 완료</span>') + '</td></tr>').join('') + '</table>' + '' + '<p class="none">개인정보 보호를 위해 세대(호수) 정보는 표시하지 않았습니다.</p>' : '<p class="none">이번 달에는 접수된 민원이 없었습니다.</p>');
+    (D.cm.length ? '<table class="nw n1 n2 n5"><tr><th>접수일</th><th>유형</th><th>민원 내용</th><th>처리 결과</th><th>상태</th></tr>' + D.cm.map(c => '<tr><td>' + esc2(dateLabel(c.date).replace(/^\d{4}\./, '')) + '</td><td>' + esc2(c.type || '기타') + '</td><td>' + esc2(one(c.desc) || '–') + '</td><td>' + esc2(one(c.result) || '–') + (c.photos && c.photos.length ? '<div class="phs ph1 nocap">' + c.photos.map(u => '<figure><img src="' + u + '" alt="민원 처리 사진"></figure>').join('') + '</div>' : '') + '</td><td>' + (c.status === 'open' ? '<span class="pl pl-na">처리 진행</span>' : '<span class="pl pl-good">처리 완료</span>') + '</td></tr>').join('') + '</table>' + '' + '<p class="none">개인정보 보호를 위해 세대(호수) 정보는 표시하지 않았습니다.</p>' : '<p class="none">이번 달에는 접수된 민원이 없었습니다.</p>');
   /* 3 다음 달 예정 작업 */
   const nm = nextMonth(month), nmLabel = (+nm.slice(5)) + '월', clean = t => String(t || '').replace(/^[○*•·\-]\s*/, '').trim();
   const plans = []; const seen = new Set(), addP = (txt, when, src) => { const t = clean(txt); if (!t || isNothing(t) || seen.has(t)) return; seen.add(t); plans.push({ txt: t, when: when || '', src }); };
