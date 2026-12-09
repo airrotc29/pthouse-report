@@ -1133,7 +1133,7 @@ body.manager .hq-only { display: none !important; }
 
 <header class="top">
   <div class="top-in">
-    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"> <path d="M14 64 A 40 40 0 0 1 82 26" fill="none" stroke="#1e6fb8" stroke-width="15" stroke-linecap="round"/> <path d="M36 20 A 36 36 0 0 1 86 48" fill="none" stroke="#5aa9e6" stroke-width="7" stroke-linecap="round" opacity=".9"/> <path d="M24 82 A 42 42 0 0 0 88 62" fill="none" stroke="#5db431" stroke-width="13" stroke-linecap="round"/> </svg><div class="bt"><h1>사업소 보고 현황판</h1><span class="sub">(주)파트너스종합관리 · 월간·일일업무보고 통합 관리 · <span id="buildTag" title="화면 버전">v1208b</span></span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"> <path d="M14 64 A 40 40 0 0 1 82 26" fill="none" stroke="#1e6fb8" stroke-width="15" stroke-linecap="round"/> <path d="M36 20 A 36 36 0 0 1 86 48" fill="none" stroke="#5aa9e6" stroke-width="7" stroke-linecap="round" opacity=".9"/> <path d="M24 82 A 42 42 0 0 0 88 62" fill="none" stroke="#5db431" stroke-width="13" stroke-linecap="round"/> </svg><div class="bt"><h1>사업소 보고 현황판</h1><span class="sub">(주)파트너스종합관리 · 월간·일일업무보고 통합 관리 · <span id="buildTag" title="화면 버전">v1209a</span></span></div></div>
     <div class="top-ctl">
       <label class="small fg2" for="monthSel">보고 월</label>
       <select id="monthSel" aria-label="보고 월"></select>
@@ -2948,7 +2948,14 @@ function bindDaily() {
   });
 }
 function resetDailyForm() { const k = state.draft && state.draft.key !== '__new' ? state.draft.key : ''; state.editing = null; state.draft = newDraft(k, state.dailyDate); state.noAutoLoad = k + '|' + state.dailyDate; try { localStorage.removeItem('mwr.draft2'); } catch (e) {} renderDailyForm(true); }
-function loadDailyForm(key, date) { const e = dailyEntry(key, date); if (!e) return; state.editing = { key, date }; state.draft = draftFromEntry(e, key, date); }
+function mergePhotos(a, b) { const o = {}; [a || {}, b || {}].forEach(x => Object.keys(x).forEach(k => { o[k] = Array.from(new Set((o[k] || []).concat(x[k] || []))); })); return o; }
+function loadDailyForm(key, date) {
+  const e = dailyEntry(key, date); if (!e) return; state.editing = { key, date }; state.draft = draftFromEntry(e, key, date);
+  if (e._ph && !e._phOk && store.ensurePhotos) {
+    const d = state.draft; d._phPending = true;
+    store.ensurePhotos(key, [date]).then(() => { if (state.draft !== d) return; d.checkPhotos = mergePhotos(e.checkPhotos, d.checkPhotos); d._phPending = false; if (state.tab === 'daily') renderDailyForm(true); }).catch(err => console.error(err));
+  }
+}
 
 /* ---------- 업로드 ---------- */
 let uploadBound = false;
@@ -3626,6 +3633,10 @@ function openReportPdf(key, kind, pick) {
   else if (kind === 'promo') { $('#pdfTitle').textContent = siteName(key) + ' · ' + monthLabel(cur) + ' 월간홍보'; $('#pdfFrame').srcdoc = promoHtml(key, cur); note.textContent = '입주자 안내용 자료입니다. "안내문"으로 인사말, "예정작업"으로 다음 달 작업을 넣으세요. PDF 저장·인쇄 시 인쇄 창 배율은 기본값으로 두세요.'; }
   else { const r = siteReports(key).find(x => x.period === cur); $('#pdfTitle').textContent = siteName(key) + ' · ' + monthLabel(cur) + ' 월간업무보고'; $('#pdfFrame').srcdoc = monthlyReportHtml(r); note.textContent = 'PDF 저장을 누르면 인쇄 창에서 "PDF로 저장"을 고를 수 있습니다'; }
   $('#pdfModal').hidden = false;
+  if (store.ensurePhotos && (kind === 'daily' || kind === 'promo') && cur) {
+    const ds = kind === 'daily' ? [cur] : state.dailies.filter(d => d.siteKey === key && d.period === cur).flatMap(d => Object.keys(d.days || {}).map(dd => cur + '-' + dd));
+    store.ensurePhotos(key, ds).then(got => { const pc = state.pdfCur; if (got && pc && pc.key === key && pc.cur === cur && pc.kind === kind && !$('#pdfModal').hidden) openReportPdf(key, kind, cur); }).catch(err => console.error(err));
+  }
 }
 function openCertList(label) {
   const seen = new Set(), list = ((cmpMgr._people || {})[label] || []).filter(x => { const k = x.key + '|' + x.name; if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => a.site.localeCompare(b.site, 'ko') || a.name.localeCompare(b.name, 'ko'));
@@ -3758,12 +3769,20 @@ function makeSupabaseStore(client) {
     const m = new Map();
     rows.forEach(r => { const period = r.date.slice(0, 7), dd = r.date.slice(8, 10), id = r.site_key + '_' + period;
       if (!m.has(id)) m.set(id, { id, siteKey: r.site_key, site: (state.siteList.find(x => x.id === r.site_key) || {}).name || r.site_key, period, days: {} });
-      m.get(id).days[dd] = r.entry; });
+      let e = r.entry; const ph = phCache.get(r.site_key + '|' + r.date); if (e && e._ph && ph && ph.u === (e.updatedAt || '')) e = Object.assign({}, e, { checkPhotos: ph.p, _phOk: true });
+      m.get(id).days[dd] = e; });
     return Array.from(m.values());
   };
-  let loading = null, timer = null;
+  let loading = null, timer = null; const phCache = new Map();
+  /* 일일보고 점검 사진은 용량이 커서(사업소 전체 수십 MB) 처음엔 빼고 불러오고, 보고서·수정 화면을 열 때 그 날짜만 받아옵니다 */
+  async function ensurePhotos(key, dates) {
+    const need = dates.filter(d => { const e = dailyEntry(key, d); return e && e._ph && !e._phOk; }); if (!need.length) return false;
+    const { data, error } = await client.from('dailies').select('date, ph:entry->checkPhotos, u:entry->>updatedAt').eq('site_key', key).in('date', need); if (error) throw new Error(error.message || error.code);
+    (data || []).forEach(r => { phCache.set(key + '|' + r.date, { u: r.u || '', p: r.ph || {} }); const e = dailyEntry(key, r.date); if (e) { e.checkPhotos = r.ph || {}; e._phOk = true; } });
+    return true;
+  }
   async function loadAll() {
-    const [sRes, rRes, dRes, aRes, oRes, mRes, lRes, cRes, wRes] = await Promise.all([client.from('sites').select('*').eq('active', true), client.from('reports').select('*'), client.from('dailies').select('*'), client.from('acks').select('*'), client.from('directives').select('*'), client.from('meetings').select('*').order('created_at', { ascending: false }).limit(50), client.from('ledger').select('*').eq('id', isMgr() ? 'site:' + mySite() : 'main'), client.from('chat_messages').select('*').order('created_at', { ascending: false }).limit(300), client.from('web_complaints').select('id,code,site_key,category,title,body,unit,name,contact,status,answer,answered_by,answered_at,created_at').order('created_at', { ascending: false }).limit(500)]);
+    const [sRes, rRes, dRes, aRes, oRes, mRes, lRes, cRes, wRes] = await Promise.all([client.from('sites').select('*').eq('active', true), client.from('reports').select('*'), client.from('dailies_lite').select('*'), client.from('acks').select('*'), client.from('directives').select('*'), client.from('meetings').select('*').order('created_at', { ascending: false }).limit(50), client.from('ledger').select('*').eq('id', isMgr() ? 'site:' + mySite() : 'main'), client.from('chat_messages').select('*').order('created_at', { ascending: false }).limit(300), client.from('web_complaints').select('id,code,site_key,category,title,body,unit,name,contact,status,answer,answered_by,answered_at,created_at').order('created_at', { ascending: false }).limit(500)]);
     const err = sRes.error || rRes.error || dRes.error || aRes.error || oRes.error || mRes.error; if (err) throw err;
     state.siteList = (sRes.data || []).map(x => ({ id: x.key, name: x.name, code: x.code, quota: x.staff_quota == null ? null : x.staff_quota, building: x.building || null }));
     state.reports = (rRes.data || []).map(rowToReport);
@@ -3788,7 +3807,18 @@ function makeSupabaseStore(client) {
     },
     async saveReport(rec) { const { warnings, ...data } = rec; if (isMgr() && rec.siteKey !== mySite()) throw new Error('내 사업소의 보고서만 올릴 수 있습니다'); if (!isMgr() && rec.siteKey && !state.siteList.some(x => x.id === rec.siteKey)) { const { error: se } = await client.from('sites').upsert({ key: rec.siteKey, name: rec.site, code: rec.siteKey, active: true }); if (se) throw new Error('사업소 등록 실패: ' + (se.message || se.code)); state.siteList = state.siteList.concat([{ id: rec.siteKey, name: rec.site, code: rec.siteKey, quota: null, building: null }]); } await q(client.from('reports').upsert({ id: rec.id, site_key: rec.siteKey, period: rec.period, author: rec.author, file_name: rec.fileName, data, uploaded_at: new Date().toISOString() })); },
     async deleteReport(id) { await q(client.from('reports').delete().eq('id', id)); },
-    async saveDaily(siteKey, site, date, entry) { await q(client.from('dailies').upsert({ site_key: siteKey, date, entry })); },
+    ensurePhotos,
+    async saveDaily(siteKey, site, date, entry) {
+      const cur = dailyEntry(siteKey, date);
+      if (cur && cur._ph) {
+        if (!cur._phOk) await ensurePhotos(siteKey, [date]);
+        const pend = state.draft && state.draft._phPending && state.editing && state.editing.key === siteKey && state.editing.date === date;
+        if ((entry._ph && entry.checkPhotos === undefined) || pend) entry = Object.assign({}, entry, { checkPhotos: mergePhotos(cur.checkPhotos, entry.checkPhotos) });
+      }
+      const { _ph, _phOk, ...clean } = entry;
+      phCache.set(siteKey + '|' + date, { u: clean.updatedAt || '', p: clean.checkPhotos || {} });
+      await q(client.from('dailies').upsert({ site_key: siteKey, date, entry: clean }));
+    },
     async deleteDaily(siteKey, date) { await q(client.from('dailies').delete().match({ site_key: siteKey, date })); },
     async setSite(doc) { const cur = state.siteList.find(x => x.id === doc.id) || {}; await q(client.from('sites').upsert({ key: doc.id, name: doc.name, code: doc.code || cur.code || doc.id, staff_quota: doc.quota !== undefined ? doc.quota : (cur.quota == null ? null : cur.quota), active: true })); },
     async setSiteQuota(key, n) { await q(client.from('sites').update({ staff_quota: n }).eq('key', key)); },
