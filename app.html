@@ -1113,7 +1113,7 @@ body.manager .hq-only { display: none !important; }
 
 <header class="top">
   <div class="top-in">
-    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"> <path d="M14 64 A 40 40 0 0 1 82 26" fill="none" stroke="#1e6fb8" stroke-width="15" stroke-linecap="round"/> <path d="M36 20 A 36 36 0 0 1 86 48" fill="none" stroke="#5aa9e6" stroke-width="7" stroke-linecap="round" opacity=".9"/> <path d="M24 82 A 42 42 0 0 0 88 62" fill="none" stroke="#5db431" stroke-width="13" stroke-linecap="round"/> </svg><div class="bt"><h1>사업소 보고 현황판</h1><span class="sub">(주)파트너스종합관리 · 월간·일일업무보고 통합 관리 · <span id="buildTag" title="화면 버전">v1209d</span></span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"> <path d="M14 64 A 40 40 0 0 1 82 26" fill="none" stroke="#1e6fb8" stroke-width="15" stroke-linecap="round"/> <path d="M36 20 A 36 36 0 0 1 86 48" fill="none" stroke="#5aa9e6" stroke-width="7" stroke-linecap="round" opacity=".9"/> <path d="M24 82 A 42 42 0 0 0 88 62" fill="none" stroke="#5db431" stroke-width="13" stroke-linecap="round"/> </svg><div class="bt"><h1>사업소 보고 현황판</h1><span class="sub">(주)파트너스종합관리 · 월간·일일업무보고 통합 관리 · <span id="buildTag" title="화면 버전">v1209e</span></span></div></div>
     <div class="top-ctl">
       <label class="small fg2" for="monthSel">보고 월</label>
       <select id="monthSel" aria-label="보고 월"></select>
@@ -1129,6 +1129,7 @@ body.manager .hq-only { display: none !important; }
     <button role="tab" data-tab="compare">항목 비교</button>
     <button role="tab" data-tab="analysis" hidden>업무 분석</button>
     <button role="tab" data-tab="daily">일일보고</button>
+    <button type="button" id="tabPromo" title="입주자용 월간 홍보자료 만들기">월간홍보</button>
     <button role="tab" data-tab="orders">지시사항<span class="tabn" id="tabOrdN" hidden></span></button>
     <button role="tab" data-tab="chat">채팅<span class="tabn" id="tabChatN" hidden></span></button>
     <button role="tab" data-tab="meet">화상회의<span class="tabn live" id="tabMeetN" hidden></span></button>
@@ -3863,7 +3864,7 @@ function applyRole() {
   else box.hidden = true;
   updateInstallBtn();
   const allowed = isMgr() ? ['orders', 'daily', 'chat', 'meet', 'webc', 'ledger', 'upload', 'site'] : ['home', 'site', 'compare', 'daily', 'orders', 'chat', 'meet', 'webc', 'ledger', 'upload'];
-  $$('#tabs button').forEach(b => { b.hidden = !allowed.includes(b.dataset.tab); });
+  $$('#tabs button').forEach(b => { b.hidden = b.dataset.tab ? !allowed.includes(b.dataset.tab) : false; });
   if (isMgr()) { state.site = me.site_key; if (!allowed.includes(state.tab)) state.tab = 'daily'; }
   setTab(state.tab);
 }
@@ -3966,7 +3967,7 @@ document.addEventListener('change', e => {
   const cur = state.acks.find(a => a.id === m.dataset.memo); if (!cur) return;
   store.setAck(Object.assign({}, cur, { memo: m.value.trim() })).then(() => toast('메모를 저장했습니다')).catch(err => toast('저장 실패: ' + (err.message || err.code || err)));
 });
-$('#tabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) setTab(b.dataset.tab); });
+$('#tabs').addEventListener('click', e => { if (e.target.closest('#tabPromo')) { const k = isMgr() ? mySite() : (state.site || (sites()[0] || {}).key); if (!k) { toast('사업소가 없습니다'); return; } openReportPdf(k, 'promo', state.month); return; } const b = e.target.closest('button[data-tab]'); if (b) setTab(b.dataset.tab); });
 $('#monthSel').addEventListener('change', e => { state.month = e.target.value; render(); });
 
 let deferredInstall = null;
