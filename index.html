@@ -33,7 +33,7 @@
   --s1: #2f5f93; --s2: #b08a4a; --grid: #e1e0d9; --axis: #c3c2b7;
   --serif: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
   --font: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
-  --radius: 8px; --shadow: 0 1px 2px rgba(22,33,44,.05), 0 6px 18px -8px rgba(22,33,44,.12);
+  --radius: 8px; --shadow: 0 1px 2px rgba(15,35,64,.06), 0 4px 12px -2px rgba(15,35,64,.10);
   --hero-a: #08172a; --hero-b: #1d4570; --hero-fg: #ffffff; --hero-mut: #b9cde0; --hero-line: rgba(255,255,255,.16);
   --hg: #6fd3a8; --hw: #ffd36b; --hc: #ff8f73;
 }
@@ -1130,11 +1130,17 @@ body.hq #dailyFormCard { display: none !important; } /* 본사 계정은 일일�
 .dd.over { color: var(--crit); } .dd.soon { color: #9a3f1b; }
 @media (max-width: 640px) { .oform { grid-template-columns: 1fr; } .oform .fi.w { grid-column: auto; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* ===== 화면 공통 디자인: 색 띠 없이 흰 카드 + 그림자(입체감). 상태는 옅은 바탕과 알약 표시로 구분 ===== */
+.kpi, .dcard, .bt, .st, .mr, .akp, .cktile, .irow, .tli, .ocard, .wci, .mcard2, .mt, .sti, .rrow, .mv, .memo, .sm { border: 1px solid var(--line-soft) !important; border-radius: 12px; box-shadow: var(--shadow); }
+.bt, .st, .mr, .akp, .irow, .tli, .mt, .sti, .rrow, .mv, .memo, .sm { background: var(--surface); }
+.fsec::before { display: none; }
+.irow.open { background: var(--surface); } .irow.open, .wci.open, .ocard.urgent, .dcard.urgent, .kpi.alert { border-color: var(--crit) !important; }
+.wci.doing, .kpi.warnb { border-color: var(--warn) !important; }
 </style>
 
 <header class="top">
   <div class="top-in">
-    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"> <path d="M14 64 A 40 40 0 0 1 82 26" fill="none" stroke="#1e6fb8" stroke-width="15" stroke-linecap="round"/> <path d="M36 20 A 36 36 0 0 1 86 48" fill="none" stroke="#5aa9e6" stroke-width="7" stroke-linecap="round" opacity=".9"/> <path d="M24 82 A 42 42 0 0 0 88 62" fill="none" stroke="#5db431" stroke-width="13" stroke-linecap="round"/> </svg><div class="bt"><h1>사업소 보고 현황판</h1><span class="sub">(주)파트너스종합관리 · 월간·일일업무보고 통합 관리 · <span id="buildTag" title="화면 버전">v1210d</span></span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"> <path d="M14 64 A 40 40 0 0 1 82 26" fill="none" stroke="#1e6fb8" stroke-width="15" stroke-linecap="round"/> <path d="M36 20 A 36 36 0 0 1 86 48" fill="none" stroke="#5aa9e6" stroke-width="7" stroke-linecap="round" opacity=".9"/> <path d="M24 82 A 42 42 0 0 0 88 62" fill="none" stroke="#5db431" stroke-width="13" stroke-linecap="round"/> </svg><div class="bt"><h1>사업소 보고 현황판</h1><span class="sub">(주)파트너스종합관리 · 월간·일일업무보고 통합 관리 · <span id="buildTag" title="화면 버전">v1210e</span></span></div></div>
     <div class="top-ctl">
       <label class="small fg2" for="monthSel">보고 월</label>
       <select id="monthSel" aria-label="보고 월"></select>
