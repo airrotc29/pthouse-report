@@ -1113,7 +1113,7 @@ body.manager .hq-only { display: none !important; }
 
 <header class="top">
   <div class="top-in">
-    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"> <path d="M14 64 A 40 40 0 0 1 82 26" fill="none" stroke="#1e6fb8" stroke-width="15" stroke-linecap="round"/> <path d="M36 20 A 36 36 0 0 1 86 48" fill="none" stroke="#5aa9e6" stroke-width="7" stroke-linecap="round" opacity=".9"/> <path d="M24 82 A 42 42 0 0 0 88 62" fill="none" stroke="#5db431" stroke-width="13" stroke-linecap="round"/> </svg><div class="bt"><h1>사업소 보고 현황판</h1><span class="sub">(주)파트너스종합관리 · 월간·일일업무보고 통합 관리 · <span id="buildTag" title="화면 버전">v1209g</span></span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"> <path d="M14 64 A 40 40 0 0 1 82 26" fill="none" stroke="#1e6fb8" stroke-width="15" stroke-linecap="round"/> <path d="M36 20 A 36 36 0 0 1 86 48" fill="none" stroke="#5aa9e6" stroke-width="7" stroke-linecap="round" opacity=".9"/> <path d="M24 82 A 42 42 0 0 0 88 62" fill="none" stroke="#5db431" stroke-width="13" stroke-linecap="round"/> </svg><div class="bt"><h1>사업소 보고 현황판</h1><span class="sub">(주)파트너스종합관리 · 월간·일일업무보고 통합 관리 · <span id="buildTag" title="화면 버전">v1209h</span></span></div></div>
     <div class="top-ctl">
       <label class="small fg2" for="monthSel">보고 월</label>
       <select id="monthSel" aria-label="보고 월"></select>
@@ -3459,7 +3459,7 @@ function promoData(key, month) {
     const photos = dl.flatMap(e => ((e.checkPhotos || {})[c[0]] || []).map(u => ({ date: e.date, u })));
     return { key: c[0], name: c[1], desc: c[2], photos, days: seq.length, issues: bad.length, first: bad[0] ? bad[0].date : '', lastBad: bad.length ? bad[bad.length - 1].date : '', notes, resolved: bad.length > 0 && last && last.st === 'ok', open: last && (last.st === 'bad' || last.st === 'fix') };
   });
-  const works = dl.flatMap(e => (e.works || []).map(w => ({ date: e.date, vendor: w.vendor, desc: w.desc, photos: rowPhotos(e, 'w_', w).slice(0, 2) })));
+  const works = dl.flatMap(e => (e.works || []).map(w => ({ date: e.date, vendor: w.vendor, desc: w.desc, photos: rowPhotos(e, 'w_', w).slice(0, 1) })));
   const cm = dl.flatMap(e => (e.complaintsDetail || []).map(c => Object.assign({ date: e.date, photos: rowPhotos(e, 'c_', c).slice(0, 1) }, c)));
   const byType = {}; cm.forEach(c => { const t = c.type || '기타'; byType[t] = (byType[t] || 0) + 1; });
   const act = { calls: 0, sms: 0, visits: 0, promises: 0, collected: 0 }; dl.forEach(e => { const a = e.arrearsAct || {}; Object.keys(act).forEach(k => { act[k] += +a[k] || 0; }); });
