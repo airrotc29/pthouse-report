@@ -1049,6 +1049,7 @@ body.manager .hq-only { display: none !important; }
 .irow.linked .ltext { font-size: 13.5px; font-weight: 500; padding: 7px 10px; background: var(--surface); border: 1px dashed var(--line); border-radius: 8px; }
 .olist { display: flex; flex-direction: column; gap: 10px; }
 .tabn.live { background: var(--good); }
+body.hq #dailyFormCard { display: none !important; } /* 본사 계정은 일일보고 작성 없이 검색·열람만 */
 .wcq { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
 .wcimg { flex: none; width: 150px; height: 150px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 6px; }
 .wcimg svg { width: 100%; height: 100%; display: block; }
@@ -1133,7 +1134,7 @@ body.manager .hq-only { display: none !important; }
 
 <header class="top">
   <div class="top-in">
-    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"> <path d="M14 64 A 40 40 0 0 1 82 26" fill="none" stroke="#1e6fb8" stroke-width="15" stroke-linecap="round"/> <path d="M36 20 A 36 36 0 0 1 86 48" fill="none" stroke="#5aa9e6" stroke-width="7" stroke-linecap="round" opacity=".9"/> <path d="M24 82 A 42 42 0 0 0 88 62" fill="none" stroke="#5db431" stroke-width="13" stroke-linecap="round"/> </svg><div class="bt"><h1>사업소 보고 현황판</h1><span class="sub">(주)파트너스종합관리 · 월간·일일업무보고 통합 관리 · <span id="buildTag" title="화면 버전">v1210b</span></span></div></div>
+    <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"> <path d="M14 64 A 40 40 0 0 1 82 26" fill="none" stroke="#1e6fb8" stroke-width="15" stroke-linecap="round"/> <path d="M36 20 A 36 36 0 0 1 86 48" fill="none" stroke="#5aa9e6" stroke-width="7" stroke-linecap="round" opacity=".9"/> <path d="M24 82 A 42 42 0 0 0 88 62" fill="none" stroke="#5db431" stroke-width="13" stroke-linecap="round"/> </svg><div class="bt"><h1>사업소 보고 현황판</h1><span class="sub">(주)파트너스종합관리 · 월간·일일업무보고 통합 관리 · <span id="buildTag" title="화면 버전">v1210c</span></span></div></div>
     <div class="top-ctl">
       <label class="small fg2" for="monthSel">보고 월</label>
       <select id="monthSel" aria-label="보고 월"></select>
@@ -3914,7 +3915,7 @@ function showGate(kind, msg) {
 function hideGate() { $('#authGate').hidden = true; }
 function applyRole() {
   const me = state.me, box = $('#meBox');
-  document.body.classList.toggle('manager', isMgr());
+  document.body.classList.toggle('manager', isMgr()); document.body.classList.toggle('hq', !!me && !isMgr());
   if (me) { box.hidden = false; box.innerHTML = (isMgr() ? '<b>' + esc(me.name || '소장') + '</b><span class="muted">' + esc(siteName(me.site_key)) + ' · 소장</span>' : (me.name ? '<b>' + esc(me.name) + '</b>' : '')) + '<button class="btn sm" data-inst="1" title="바탕화면·홈 화면에 바로가기 만들기">바탕화면 바로가기</button><button class="btn sm" id="pwOpen">비밀번호</button><button class="btn sm" id="logoutBtn">로그아웃</button>'; }
   else box.hidden = true;
   updateInstallBtn();
